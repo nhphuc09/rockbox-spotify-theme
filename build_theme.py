@@ -75,7 +75,7 @@ VP = {
     "times":  (12, 170, 296, 18, 4),
     "vol_db": (258, CTRL_Y + 15, 56, 18, 4),
     "header": (12, 8, 170, 26, 2),
-    "clock":  (184, 13, 128, 18, 4),
+    "time":   (224, 13, 46, 18, 4),
     "m_title":  (52, 196, 198, 17, 4),
     "m_artist": (52, 213, 198, 15, 5),
     "m_none":   (6, 205, 308, 15, 5),
@@ -88,6 +88,12 @@ UI_VP = (12, 38, 296, 146)        # inset: Rockbox draws list text at the viewpo
 FULL_VP = (12, 38, 296, 196)      # quick screen / pitch: 9 lines, the bottom item lands in the card
 USB_ICON = (116, 44, 88, 56)
 U_DOT = (18, 201)
+# status corner, right to left: battery (live level bar), charging bolt, time, clock / lock icon
+CLOCK_ICON = (207, 16, 13, 13)
+BOLT = (273, 15, 8, 14)
+BATT = (283, 15, 26, 14)
+BATT_BAR = (286, 18, 17, 8)
+LOW_BATT = 20
 ACT_QUICK, ACT_PITCH, ACT_USB = 10, 11, 21
 
 
@@ -122,6 +128,11 @@ def bake(bg, x, y, w, h, draw):
     base = bg.crop((x, y, x + w, y + h)).resize((w * SS, h * SS), Image.BICUBIC)
     draw(ImageDraw.Draw(base), base)
     return base.resize((w, h), Image.LANCZOS)
+
+
+def box(r):
+    x, y, w, h = r
+    return (x, y, x + w, y + h)
 
 
 def P(*pts):
@@ -251,6 +262,32 @@ def laptop(d, _):
     for i, h in enumerate((12, 22, 16, 26)):
         x = 25 + i * 11
         d.rounded_rectangle(B(x, 37 - h, x + 6, 37), radius=1.5 * SS, fill=GREEN)
+
+
+def clock_icon(d, _):
+    d.ellipse(B(0.75, 0.75, 12.25, 12.25), outline=MUTED, width=int(1.5 * SS))
+    d.line(P((6.5, 6.5), (6.5, 3)), fill=MUTED, width=int(1.5 * SS))
+    d.line(P((6.5, 6.5), (9, 8)), fill=MUTED, width=int(1.5 * SS))
+
+
+def lock_icon(d, _):
+    d.arc(B(3, 0.5, 10, 8.5), 180, 360, fill=MUTED, width=int(1.6 * SS))
+    d.line(P((3.8, 4.5), (3.8, 6.5)), fill=MUTED, width=int(1.6 * SS))
+    d.line(P((9.2, 4.5), (9.2, 6.5)), fill=MUTED, width=int(1.6 * SS))
+    d.rounded_rectangle(B(1.5, 6, 11.5, 12.5), radius=1.5 * SS, fill=MUTED)
+
+
+def bolt_icon(d, _):
+    d.polygon(P((5, 0.5), (0.8, 7.8), (3.8, 7.8), (2.8, 13.5), (7.2, 5.6), (4.2, 5.6), (5.8, 0.5)), fill=GREEN)
+
+
+def battery_icon(d, _):
+    d.rounded_rectangle(B(0.75, 0.75, 22.25, 13.25), radius=3 * SS, outline=MUTED, width=int(1.5 * SS))
+    d.rounded_rectangle(B(23.5, 4.5, 25.5, 9.5), radius=1 * SS, fill=MUTED)
+
+
+def blank(d, _):
+    pass
 
 
 def dot(d, _):
@@ -388,10 +425,15 @@ def sbs_text(name):
 %xl(E,m_eq.bmp,0,0,4)
 %xl(U,m_usb.bmp,0,0)
 %xl(D,m_dot.bmp,0,0)
+%xl(C,s_clock.bmp,0,0,2)
+%xl(Z,s_bolt.bmp,0,0,2)
+%xl(T,s_batt.bmp,0,0)
+%xl(O,b_empty.bmp,0,0)
 %Cl(0,0,{MINI_ART[2]},{MINI_ART[2]},c,c)
 # which screen is this? (%cs: {ACT_QUICK} quick screen, {ACT_PITCH} pitch, {ACT_USB} USB)
 %?if(%cs,=,{ACT_USB})<%Vd(u)%VI(usb)|%?if(%cs,=,{ACT_QUICK})<%Vd(q)%VI(full)|%?if(%cs,=,{ACT_PITCH})<%Vd(q)%VI(full)|%VI(list)%?mp<%Vd(z)|%Vd(m)>>>>
 %?if(%cs,=,{ACT_USB})<|%?if(%cs,=,{ACT_QUICK})<|%?if(%cs,=,{ACT_PITCH})<|%Vd(h)>>>
+%?bc<%Vd(g)|%?if(%bl,<,{LOW_BATT + 1})<%Vd(r)|%Vd(w)>>
 
 # list area used by every menu
 %Vi(list,{ux},{uy},{uw},{uh},3)
@@ -402,10 +444,30 @@ def sbs_text(name):
 # USB screen: Rockbox draws its own logo in the UI viewport, so make that one invisible pixel
 %Vi(usb,0,0,1,1,-)%Vf({bg})%Vb({bg})
 
-# clock + battery on every screen (Locked while Hold is on, + while charging)
-{vp("clock")}
+# status corner on every screen: clock icon (a lock while Hold is on) + time,
+# charging bolt, and a battery whose fill follows the real level
+# (green while charging, red at {LOW_BATT}% or less, white otherwise)
+%V({CLOCK_ICON[0]},{CLOCK_ICON[1]},{CLOCK_ICON[2]},{CLOCK_ICON[3]},-)
+%?mh<%xd(Cb)|%xd(Ca)>
+
+{vp("time")}
 %Vf(B3B3B3)
-%ar%?mh<Locked  |%?cc<%cH:%cM  |>>%?bc<+|>%bl%%
+%?cc<%cH:%cM|>
+
+%V({BOLT[0]},{BOLT[1]},{BOLT[2]},{BOLT[3]},-)
+%?bc<%xd(Zb)|%xd(Za)>
+
+%V({BATT[0]},{BATT[1]},{BATT[2]},{BATT[3]},-)
+%xd(T)
+
+%Vl(w,{BATT_BAR[0]},{BATT_BAR[1]},{BATT_BAR[2]},{BATT_BAR[3]},-)
+%bl(0,0,{BATT_BAR[2]},{BATT_BAR[3]},b_white.bmp,backdrop,O)
+
+%Vl(g,{BATT_BAR[0]},{BATT_BAR[1]},{BATT_BAR[2]},{BATT_BAR[3]},-)
+%bl(0,0,{BATT_BAR[2]},{BATT_BAR[3]},b_green.bmp,backdrop,O)
+
+%Vl(r,{BATT_BAR[0]},{BATT_BAR[1]},{BATT_BAR[2]},{BATT_BAR[3]},-)
+%bl(0,0,{BATT_BAR[2]},{BATT_BAR[3]},b_red.bmp,backdrop,O)
 
 # header: greeting on the main menu, otherwise the screen title
 {vp("header", "h")}
@@ -526,6 +588,13 @@ def build_variant(name, top):
         "m_track.bmp": Image.new("RGB", (296, 2), (77, 77, 77)),
         "m_usb.bmp": bake(sbs_bg, *USB_ICON, laptop),
         "m_dot.bmp": bake(sbs_bg, *U_DOT, 8, 8, dot),
+        "s_clock.bmp": strip([bake(sbs_bg, *CLOCK_ICON, f) for f in (clock_icon, lock_icon)]),
+        "s_bolt.bmp": strip([bake(sbs_bg, *BOLT, f) for f in (blank, bolt_icon)]),
+        "s_batt.bmp": bake(sbs_bg, *BATT, battery_icon),
+        "b_empty.bmp": Image.blend(sbs_bg.crop(box(BATT_BAR)), Image.new("RGB", BATT_BAR[2:], WHITE), 0.12),
+        "b_white.bmp": Image.new("RGB", BATT_BAR[2:], WHITE),
+        "b_green.bmp": Image.new("RGB", BATT_BAR[2:], GREEN),
+        "b_red.bmp": Image.new("RGB", BATT_BAR[2:], (233, 20, 41)),
     }
     for fn, im in imgs.items():
         im.save(os.path.join(img_dir, fn))
@@ -550,8 +619,7 @@ for fid, (fn, size, weight) in FONTS.items():
     print(f"{fn}: height {info['height']}, {info['glyphs']} glyphs, {info['bytes'] // 1024} KB")
 for key, (x, y, w, h, f) in VP.items():
     assert RB[f].height <= h, f"font {f} ({RB[f].height}px) taller than viewport {key} ({h}px)"
-for key, sample in [("header", "Good afternoon"), ("header", "Quick settings"), ("clock", "Locked  +100%"),
-                    ("clock", "21:42  +100%"), ("u_l1", "Connected to computer"),
+for key, sample in [("header", "Good afternoon"), ("header", "Quick settings"), ("time", "00:00"), ("time", "88:88"), ("u_l1", "Connected to computer"),
                     ("u_c2", "Eject the iPod on your computer first")]:
     x, y, w, h, f = VP[key]
     assert RB[f].text_width(sample) <= w, f"'{sample}' does not fit {key}"
@@ -585,11 +653,11 @@ def paste_strip(pv, im, n, idx, x, y):
     pv.paste(im.crop((0, idx * h, im.width, (idx + 1) * h)), (x, y))
 
 
-def screen_list(imgs, title, items, sel, track=("Voyager", "Daft Punk"), eq_frame=0, progress=0.1):
+def screen_list(imgs, title, items, sel, track=("Voyager", "Daft Punk"), eq_frame=0, progress=0.1, stat=None):
     pv = imgs["m_backdrop.bmp"].copy()
     d = ImageDraw.Draw(pv)
     text(pv, "header", title, WHITE)
-    text(pv, "clock", "21:42  86%", MUTED, "r")
+    status(pv, imgs, **(stat or {}))
     ui = RB[3]
     row = ui.height
     ux, uy, uw, uh = UI_VP
@@ -610,10 +678,23 @@ def screen_list(imgs, title, items, sel, track=("Voyager", "Daft Punk"), eq_fram
     return pv
 
 
+def status(pv, imgs, level=86, charging=False, locked=False, time="21:42"):
+    """The status corner as Rockbox draws it: icon strips, time text and the %bl bar."""
+    paste_strip(pv, imgs["s_clock.bmp"], 2, 1 if locked else 0, *CLOCK_ICON[:2])
+    text(pv, "time", time, MUTED)
+    paste_strip(pv, imgs["s_bolt.bmp"], 2, 1 if charging else 0, *BOLT[:2])
+    pv.paste(imgs["s_batt.bmp"], BATT[:2])
+    fill = imgs["b_green.bmp" if charging else "b_red.bmp" if level <= LOW_BATT else "b_white.bmp"]
+    pv.paste(imgs["b_empty.bmp"], BATT_BAR[:2])
+    w = round(BATT_BAR[2] * level / 100)
+    if w:
+        pv.paste(fill.crop((0, 0, w, BATT_BAR[3])), BATT_BAR[:2])
+
+
 def screen_usb(imgs, charging=True):
     pv = imgs["m_backdrop.bmp"].copy()
     text(pv, "header", "USB", WHITE)
-    text(pv, "clock", "21:42  " + ("+" if charging else "") + "86%", MUTED, "r")
+    status(pv, imgs, level=64, charging=charging)
     pv.paste(imgs["m_usb.bmp"], USB_ICON[:2])
     text(pv, "u_l1", "Connected to computer", WHITE, "c")
     text(pv, "u_l2", "Rockbox is in USB mode", MUTED, "c")
@@ -628,7 +709,7 @@ def screen_quick(imgs, items, title="Quick settings"):
     pv = imgs["m_backdrop.bmp"].copy()
     d = ImageDraw.Draw(pv)
     text(pv, "header", title, WHITE)
-    text(pv, "clock", "21:42  86%", MUTED, "r")
+    status(pv, imgs)
     ui = RB[3]
     x, y, w, h = FULL_VP
     lines = h // ui.height
@@ -713,7 +794,7 @@ music = ["Đen Vâu", "Hà Anh Tuấn", "Mỹ Tâm", "Sơn Tùng M-TP", "Tlinh",
 vn_track = ("Nơi này có anh", "Sơn Tùng M-TP", "Single")
 sheet([
     ("Main menu (greeting)", screen_list(g, "Good evening", menu, 0)),
-    ("File browser", screen_list(g, "Music", music, 3, track=vn_track[:2], eq_frame=2)),
+    ("File browser", screen_list(g, "Music", music, 3, track=vn_track[:2], eq_frame=2, stat={"level": 15})),
     ("Now Playing", screen_wps(g)),
     ("Tiếng Việt", screen_wps(g, eq_frame=2, track=vn_track, progress=0.3, elapsed="1:12", total="4:20")),
     ("Volume popup", screen_wps(g, eq_frame=1, volume=0.62, progress=0.4, elapsed="1:31")),
@@ -727,6 +808,12 @@ sheet([
     ("USB (spotify-red)", screen_usb(built["spotify-red"])),
     ("Quick Screen (spotify-purple)", screen_quick(built["spotify-purple"], qs_items)),
 ], 2, os.path.join(ROOT, "preview-screens.png"))
+sheet([
+    ("Battery 86%", screen_list(g, "Home", menu, 0)),
+    ("Charging", screen_list(g, "Home", menu, 0, stat={"level": 52, "charging": True})),
+    ("Battery low (15%)", screen_list(g, "Home", menu, 0, stat={"level": 15})),
+    ("Hold switch on", screen_list(g, "Home", menu, 0, stat={"level": 86, "locked": True})),
+], 2, os.path.join(ROOT, "preview-status.png"))
 
 frames = []
 for i in range(36):

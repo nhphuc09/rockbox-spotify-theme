@@ -18,7 +18,7 @@ Theme Rockbox cho **iPod Classic (320×240)** với giao diện lấy cảm hứ
 - **Menu, duyệt file, cài đặt**: tiêu đề lớn, dòng chọn chữ xanh, thanh **mini player** ở dưới cùng.
 - **Màn hình USB**: khi cắm iPod vào máy tính, logo USB mặc định của Rockbox được thay bằng biểu tượng laptop màu xanh kiểu Spotify Connect, chữ *Connected to computer* và thẻ *Don't unplug yet*.
 - **Quick Screen và màn hình Pitch**: tiêu đề *Quick settings* / *Pitch*, bố cục đủ chỗ cho mọi mục.
-- **Trạng thái**: góc phải hiện `+` khi đang sạc và *Locked* khi gạt nút Hold.
+- **Thanh trạng thái bằng biểu tượng**: biểu tượng đồng hồ cạnh giờ (đổi thành ổ khoá khi gạt nút Hold), tia sét xanh khi đang sạc, và biểu tượng pin đầy theo mức pin thật: trắng bình thường, xanh khi sạc, đỏ khi còn 20% trở xuống.
 - **Hiệu ứng**:
   - nền gradient
   - sóng nhạc chuyển động khi đang phát
@@ -32,6 +32,8 @@ Theme Rockbox cho **iPod Classic (320×240)** với giao diện lấy cảm hứ
 ![Các bản màu](preview-colors.png)
 
 ![Màn hình USB và Quick Screen](preview-screens.png)
+
+![Thanh trạng thái](preview-status.png)
 
 ### Cài đặt
 
@@ -72,7 +74,7 @@ A Rockbox theme for the **iPod Classic (320×240)** inspired by the Spotify app.
 - **Menus, file browser, settings**: large page titles, green text on the selected row, and a **mini player** bar at the bottom.
 - **USB screen**: when the iPod is connected to a computer, Rockbox's own USB logo is replaced by a green Spotify Connect-style laptop, *Connected to computer* and a *Don't unplug yet* card.
 - **Quick Screen and Pitch screen**: a *Quick settings* / *Pitch* title and a layout with room for every item.
-- **Status**: the top-right corner shows `+` while charging and *Locked* when the Hold switch is on.
+- **Icon status bar**: a clock icon next to the time (a lock while the Hold switch is on), a green bolt while charging, and a battery icon that fills with the real battery level: white normally, green while charging, red at 20% or less.
 - **Effects**:
   - gradient backgrounds
   - animated equaliser bars while playing
@@ -86,6 +88,8 @@ A Rockbox theme for the **iPod Classic (320×240)** inspired by the Spotify app.
 ![Colour variants](preview-colors.png)
 
 ![USB and Quick Screen](preview-screens.png)
+
+![Status bar](preview-status.png)
 
 ### Installation
 

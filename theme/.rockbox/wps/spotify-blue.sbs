@@ -11,10 +11,15 @@
 %xl(E,m_eq.bmp,0,0,4)
 %xl(U,m_usb.bmp,0,0)
 %xl(D,m_dot.bmp,0,0)
+%xl(C,s_clock.bmp,0,0,2)
+%xl(Z,s_bolt.bmp,0,0,2)
+%xl(T,s_batt.bmp,0,0)
+%xl(O,b_empty.bmp,0,0)
 %Cl(0,0,32,32,c,c)
 # which screen is this? (%cs: 10 quick screen, 11 pitch, 21 USB)
 %?if(%cs,=,21)<%Vd(u)%VI(usb)|%?if(%cs,=,10)<%Vd(q)%VI(full)|%?if(%cs,=,11)<%Vd(q)%VI(full)|%VI(list)%?mp<%Vd(z)|%Vd(m)>>>>
 %?if(%cs,=,21)<|%?if(%cs,=,10)<|%?if(%cs,=,11)<|%Vd(h)>>>
+%?bc<%Vd(g)|%?if(%bl,<,21)<%Vd(r)|%Vd(w)>>
 
 # list area used by every menu
 %Vi(list,12,38,296,146,3)
@@ -25,10 +30,30 @@
 # USB screen: Rockbox draws its own logo in the UI viewport, so make that one invisible pixel
 %Vi(usb,0,0,1,1,-)%Vf(152E5B)%Vb(152E5B)
 
-# clock + battery on every screen (Locked while Hold is on, + while charging)
-%V(184,13,128,18,4)
+# status corner on every screen: clock icon (a lock while Hold is on) + time,
+# charging bolt, and a battery whose fill follows the real level
+# (green while charging, red at 20% or less, white otherwise)
+%V(207,16,13,13,-)
+%?mh<%xd(Cb)|%xd(Ca)>
+
+%V(224,13,46,18,4)
 %Vf(B3B3B3)
-%ar%?mh<Locked  |%?cc<%cH:%cM  |>>%?bc<+|>%bl%%
+%?cc<%cH:%cM|>
+
+%V(273,15,8,14,-)
+%?bc<%xd(Zb)|%xd(Za)>
+
+%V(283,15,26,14,-)
+%xd(T)
+
+%Vl(w,286,18,17,8,-)
+%bl(0,0,17,8,b_white.bmp,backdrop,O)
+
+%Vl(g,286,18,17,8,-)
+%bl(0,0,17,8,b_green.bmp,backdrop,O)
+
+%Vl(r,286,18,17,8,-)
+%bl(0,0,17,8,b_red.bmp,backdrop,O)
 
 # header: greeting on the main menu, otherwise the screen title
 %Vl(h,12,8,170,26,2)
