@@ -259,7 +259,7 @@ def art_mask(bg, x, y, size, r=5):
 # ------------------------------------------------------------------ skins
 FONT_LOADS = "\n".join(f"%Fl({i},{fn})" for i, (fn, _, _) in FONTS.items())
 PP_COND = "%?mp<%xd(Pa)|%xd(Pb)|%xd(Pa)|%xd(Pb)|%xd(Pb)>"
-EQ_ANIM = ";".join(f"%t(0.15)%?mp<|%xd(E{c})|%xd(Ea)>" for c in "abcd")
+EQ_ANIM = ";".join(f"%t(0.2)%?mp<|%xd(E{c})|%xd(Ea)>" for c in "abcd")
 
 
 def wps_text(name):
@@ -311,7 +311,7 @@ def wps_text(name):
 # artist
 {vp("artist")}
 %Vf(B3B3B3)
-%s%?ia<%ia|%?aa<%aa|Unknown Artist>>
+%s%?ia<%ia|%?iA<%iA|Unknown Artist>>
 
 # album, or "Next: ..." during the last 15 seconds
 {vp("album", "a")}
@@ -387,7 +387,7 @@ def sbs_text(name):
 
 {vp("m_artist", "m")}
 %Vf(B3B3B3)
-%s%?ia<%ia|%?aa<%aa|>>
+%s%?ia<%ia|%?iA<%iA|>>
 
 %Vl(m,{MINI_EQ[0]},{MINI_EQ[1]},{EQ_W},{EQ_H},-)
 {EQ_ANIM}

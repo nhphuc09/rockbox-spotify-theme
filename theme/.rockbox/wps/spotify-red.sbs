@@ -35,10 +35,10 @@
 
 %Vl(m,52,213,198,15,5)
 %Vf(B3B3B3)
-%s%?ia<%ia|%?aa<%aa|>>
+%s%?ia<%ia|%?iA<%iA|>>
 
 %Vl(m,256,206,14,12,-)
-%t(0.15)%?mp<|%xd(Ea)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Eb)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ec)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ed)|%xd(Ea)>
+%t(0.2)%?mp<|%xd(Ea)|%xd(Ea)>;%t(0.2)%?mp<|%xd(Eb)|%xd(Ea)>;%t(0.2)%?mp<|%xd(Ec)|%xd(Ea)>;%t(0.2)%?mp<|%xd(Ed)|%xd(Ea)>
 
 %Vl(m,280,200,24,24,-)
 %?mp<%xd(Pa)|%xd(Pb)|%xd(Pa)|%xd(Pb)|%xd(Pb)>

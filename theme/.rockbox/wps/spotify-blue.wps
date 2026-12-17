@@ -27,7 +27,7 @@
 %xd(L)
 
 %V(250,15,14,12,-)
-%t(0.15)%?mp<|%xd(Ea)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Eb)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ec)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ed)|%xd(Ea)>
+%t(0.2)%?mp<|%xd(Ea)|%xd(Ea)>;%t(0.2)%?mp<|%xd(Eb)|%xd(Ea)>;%t(0.2)%?mp<|%xd(Ec)|%xd(Ea)>;%t(0.2)%?mp<|%xd(Ed)|%xd(Ea)>
 
 %V(262,13,50,16,5)
 %Vf(B3B3B3)
@@ -49,7 +49,7 @@
 # artist
 %V(136,86,176,20,3)
 %Vf(B3B3B3)
-%s%?ia<%ia|%?aa<%aa|Unknown Artist>>
+%s%?ia<%ia|%?iA<%iA|Unknown Artist>>
 
 # album, or "Next: ..." during the last 15 seconds
 %Vl(a,136,108,176,20,3)

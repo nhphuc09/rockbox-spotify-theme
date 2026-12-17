@@ -37,7 +37,15 @@ def make_fnt(ttf_path, size, weight, out_path, ranges=VIETNAMESE_RANGES, default
         img = Image.new("L", (w, height), 0)
         ImageDraw.Draw(img).text((0, 0), ch, font=font, fill=255, anchor="la")
         glyphs[c] = (w, img)
+    return write_fnt(glyphs, height, ascent, out_path, default)
 
+
+def write_fnt(glyphs, height, ascent, out_path, default=0x3F):
+    """glyphs: {codepoint: (width, L image width x height, 255 = ink)}."""
+    codes = sorted(glyphs)
+    first, last = codes[0], codes[-1]
+    if default not in glyphs:
+        default = first
     bits = bytearray()
     offsets, widths = {}, {}
     order = [default] + [c for c in codes if c != default]
