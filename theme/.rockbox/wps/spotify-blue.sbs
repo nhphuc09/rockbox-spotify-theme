@@ -1,0 +1,52 @@
+# spotify-blue: Spotify-style base skin (menus, browser, settings) - Rockbox, iPod Classic (320x240)
+%wd
+%X(m_backdrop.bmp)
+%Fl(2,19-JakartaSans-Bold.fnt)
+%Fl(3,15-JakartaSans.fnt)
+%Fl(4,13-JakartaSans-Bold.fnt)
+%Fl(5,11-JakartaSans.fnt)
+%xl(n,m_noart.bmp,0,0)
+%xl(K,m_track.bmp,0,0)
+%xl(P,m_pp.bmp,0,0,2)
+%xl(E,m_eq.bmp,0,0,4)
+%Cl(0,0,32,32,c,c)
+%?mp<%Vd(z)|%Vd(m)>
+
+# list area used by every menu
+%Vi(-,0,38,320,146,3)
+
+# header: greeting on the main menu, otherwise the screen title
+%V(12,8,210,26,2)
+%Vf(FFFFFF)
+%s%?if(%Lt,=,Rockbox)<%?cc<%?if(%cH,<,12)<Good morning|%?if(%cH,<,18)<Good afternoon|Good evening>>|Home>|%?Lt<%Lt|Home>>
+
+# header: clock + battery
+%V(222,13,90,18,4)
+%Vf(B3B3B3)
+%ar%?cc<%cH:%cM  |>%bl%%
+
+# mini player (the card itself is part of the backdrop)
+%Vl(m,12,196,32,32,-)
+%?C<%Cd|%xd(n)>
+
+%Vl(m,52,196,198,17,4)
+%Vf(FFFFFF)
+%s%?it<%it|%fn>
+
+%Vl(m,52,213,198,15,5)
+%Vf(B3B3B3)
+%s%?ia<%ia|%?aa<%aa|>>
+
+%Vl(m,256,206,14,12,-)
+%t(0.15)%?mp<|%xd(Ea)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Eb)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ec)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ed)|%xd(Ea)>
+
+%Vl(m,280,200,24,24,-)
+%?mp<%xd(Pa)|%xd(Pb)|%xd(Pa)|%xd(Pb)|%xd(Pb)>
+
+%Vl(m,12,230,296,2,-)
+%pb(0,0,296,2,m_fill.bmp,backdrop,K)
+
+# shown instead when nothing is playing
+%Vl(z,6,205,308,15,5)
+%Vf(727272)
+%acNothing playing

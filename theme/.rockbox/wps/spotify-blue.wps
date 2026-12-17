@@ -1,0 +1,88 @@
+# spotify-blue: Spotify-style Now Playing - Rockbox, iPod Classic (320x240)
+%wd
+%X(backdrop.bmp)
+%Fl(2,19-JakartaSans-Bold.fnt)
+%Fl(3,15-JakartaSans.fnt)
+%Fl(4,13-JakartaSans-Bold.fnt)
+%Fl(5,11-JakartaSans.fnt)
+%xl(L,logo.bmp,0,0)
+%xl(N,noart.bmp,0,0)
+%xl(M,artmask.bmp,0,0)
+%xl(B,pb_bg.bmp,0,0)
+%xl(E,eq.bmp,0,0,4)
+%xl(H,heart.bmp,0,0,2)
+%xl(S,shuffle.bmp,28,8,2)
+%xl(V,prev.bmp,86,10)
+%xl(P,playpause.bmp,140,2,2)
+%xl(X,next.bmp,210,10)
+%xl(R,repeat.bmp,268,8,3)
+%xl(O,speaker.bmp,18,12)
+%xl(G,vol_bg.bmp,0,0)
+%Cl(0,0,112,112,c,c)
+%?mv<%Vd(v)|%Vd(c)>
+%?pE(15)<%Vd(q)|%Vd(a)>
+
+# header: logo, animated equaliser, playlist position
+%V(10,8,104,26,-)
+%xd(L)
+
+%V(250,15,14,12,-)
+%t(0.15)%?mp<|%xd(Ea)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Eb)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ec)|%xd(Ea)>;%t(0.15)%?mp<|%xd(Ed)|%xd(Ea)>
+
+%V(262,13,50,16,5)
+%Vf(B3B3B3)
+%ar%pp / %pe
+
+# album art with rounded corners
+%V(12,40,112,112,-)
+%?C<%Cd|%xd(N)>
+%xd(M)
+
+# title + heart (green when the track has a rating)
+%V(136,56,150,26,2)
+%Vf(FFFFFF)
+%s%?it<%it|%fn>
+
+%V(290,58,20,20,-)
+%?if(%rr,>,0)<%xd(Hb)|%xd(Ha)>
+
+# artist
+%V(136,86,176,20,3)
+%Vf(B3B3B3)
+%s%?ia<%ia|%?aa<%aa|Unknown Artist>>
+
+# album, or "Next: ..." during the last 15 seconds
+%Vl(a,136,108,176,20,3)
+%Vf(B3B3B3)
+%s%?id<%id|>
+
+%Vl(q,136,108,176,20,3)
+%Vf(1ED760)
+%sNext: %?It<%It|%Fn>
+
+# progress + times
+%V(12,162,296,4,-)
+%pb(0,0,296,4,pb_fill.bmp,backdrop,B)
+
+%V(12,170,296,18,4)
+%Vf(B3B3B3)
+%al%pc%ar%pt
+
+# controls (hidden while the volume popup is up)
+%Vl(c,0,190,320,48,-)
+%?ps<%xd(Sb)|%xd(Sa)>
+%xd(V)
+%?mp<%xd(Pa)|%xd(Pb)|%xd(Pa)|%xd(Pb)|%xd(Pb)>
+%xd(X)
+%?mm<%xd(Ra)|%xd(Rb)|%xd(Rc)|%xd(Rb)|%xd(Rb)>
+
+# volume popup
+%Vl(v,0,190,320,48,-)
+%xd(O)
+
+%Vl(v,52,212,204,4,-)
+%pv(0,0,204,4,vol_fill.bmp,backdrop,G)
+
+%Vl(v,258,205,56,18,4)
+%Vf(FFFFFF)
+%ar%pv dB
