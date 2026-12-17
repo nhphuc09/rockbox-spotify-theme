@@ -74,13 +74,21 @@ VP = {
     "album":  (136, 108, 176, 20, 3),
     "times":  (12, 170, 296, 18, 4),
     "vol_db": (258, CTRL_Y + 15, 56, 18, 4),
-    "header": (12, 8, 210, 26, 2),
-    "clock":  (222, 13, 90, 18, 4),
+    "header": (12, 8, 170, 26, 2),
+    "clock":  (184, 13, 128, 18, 4),
     "m_title":  (52, 196, 198, 17, 4),
     "m_artist": (52, 213, 198, 15, 5),
     "m_none":   (6, 205, 308, 15, 5),
+    "u_l1":     (12, 110, 296, 26, 2),
+    "u_l2":     (12, 138, 296, 20, 3),
+    "u_c1":     (32, 196, 276, 17, 4),
+    "u_c2":     (32, 214, 276, 15, 5),
 }
-UI_VP = (0, 38, 320, 146)
+UI_VP = (12, 38, 296, 146)        # inset: Rockbox draws list text at the viewport's left edge
+FULL_VP = (12, 38, 296, 196)      # quick screen / pitch: 9 lines, the bottom item lands in the card
+USB_ICON = (116, 44, 88, 56)
+U_DOT = (18, 201)
+ACT_QUICK, ACT_PITCH, ACT_USB = 10, 11, 21
 
 
 def vp(key, label=None):
@@ -236,6 +244,19 @@ def speaker(d, _):
     d.arc(B(8, 3, 23, 21), -55, 55, fill=WHITE, width=int(1.8 * SS))
 
 
+def laptop(d, _):
+    """Spotify Connect-style device icon: a green laptop playing music."""
+    d.rounded_rectangle(B(14, 2, 74, 44), radius=4 * SS, outline=GREEN, width=int(3 * SS))
+    d.rounded_rectangle(B(2, 47, 86, 53), radius=3 * SS, fill=GREEN)
+    for i, h in enumerate((12, 22, 16, 26)):
+        x = 25 + i * 11
+        d.rounded_rectangle(B(x, 37 - h, x + 6, 37), radius=1.5 * SS, fill=GREEN)
+
+
+def dot(d, _):
+    d.ellipse(B(1, 1, 7, 7), fill=GREEN)
+
+
 def note(size, bg, fg):
     img = Image.new("RGB", (size * SS, size * SS), bg)
     d = ImageDraw.Draw(img)
@@ -353,6 +374,10 @@ def wps_text(name):
 
 def sbs_text(name):
     greet = "%?if(%cH,<,12)<Good morning|%?if(%cH,<,18)<Good afternoon|Good evening>>"
+    bg = "%02X%02X%02X" % tuple(int(c * 0.75) for c in VARIANTS[name])
+    ux, uy, uw, uh = UI_VP
+    fx, fy, fw, fh = FULL_VP
+    ix, iy, iw, ih = USB_ICON
     return f"""# {name}: Spotify-style base skin (menus, browser, settings) - Rockbox, iPod Classic (320x240)
 %wd
 %X(m_backdrop.bmp)
@@ -361,21 +386,36 @@ def sbs_text(name):
 %xl(K,m_track.bmp,0,0)
 %xl(P,m_pp.bmp,0,0,2)
 %xl(E,m_eq.bmp,0,0,4)
+%xl(U,m_usb.bmp,0,0)
+%xl(D,m_dot.bmp,0,0)
 %Cl(0,0,{MINI_ART[2]},{MINI_ART[2]},c,c)
-%?mp<%Vd(z)|%Vd(m)>
+# which screen is this? (%cs: {ACT_QUICK} quick screen, {ACT_PITCH} pitch, {ACT_USB} USB)
+%?if(%cs,=,{ACT_USB})<%Vd(u)%VI(usb)|%?if(%cs,=,{ACT_QUICK})<%Vd(q)%VI(full)|%?if(%cs,=,{ACT_PITCH})<%Vd(q)%VI(full)|%VI(list)%?mp<%Vd(z)|%Vd(m)>>>>
+%?if(%cs,=,{ACT_USB})<|%?if(%cs,=,{ACT_QUICK})<|%?if(%cs,=,{ACT_PITCH})<|%Vd(h)>>>
 
 # list area used by every menu
-%Vi(-,{UI_VP[0]},{UI_VP[1]},{UI_VP[2]},{UI_VP[3]},3)
+%Vi(list,{ux},{uy},{uw},{uh},3)
+
+# quick screen and pitch screen: Rockbox lays these out in 9 lines
+%Vi(full,{fx},{fy},{fw},{fh},3)
+
+# USB screen: Rockbox draws its own logo in the UI viewport, so make that one invisible pixel
+%Vi(usb,0,0,1,1,-)%Vf({bg})%Vb({bg})
+
+# clock + battery on every screen (Locked while Hold is on, + while charging)
+{vp("clock")}
+%Vf(B3B3B3)
+%ar%?mh<Locked  |%?cc<%cH:%cM  |>>%?bc<+|>%bl%%
 
 # header: greeting on the main menu, otherwise the screen title
-{vp("header")}
+{vp("header", "h")}
 %Vf(FFFFFF)
 %s%?if(%Lt,=,Rockbox)<%?cc<{greet}|Home>|%?Lt<%Lt|Home>>
 
-# header: clock + battery
-{vp("clock")}
-%Vf(B3B3B3)
-%ar%?cc<%cH:%cM  |>%bl%%
+# quick screen / pitch screen header
+{vp("header", "q")}
+%Vf(FFFFFF)
+%?if(%cs,=,{ACT_QUICK})<Quick settings|Pitch>
 
 # mini player (the card itself is part of the backdrop)
 %Vl(m,{MINI_ART[0]},{MINI_ART[1]},{MINI_ART[2]},{MINI_ART[2]},-)
@@ -402,6 +442,33 @@ def sbs_text(name):
 {vp("m_none", "z")}
 %Vf(727272)
 %acNothing playing
+
+# USB screen
+{vp("header", "u")}
+%Vf(FFFFFF)
+USB
+
+%Vl(u,{ix},{iy},{iw},{ih},-)
+%xd(U)
+
+{vp("u_l1", "u")}
+%Vf(FFFFFF)
+%acConnected to computer
+
+{vp("u_l2", "u")}
+%Vf(B3B3B3)
+%acRockbox is in USB mode
+
+%Vl(u,{U_DOT[0]},{U_DOT[1]},8,8,-)
+%xd(D)
+
+{vp("u_c1", "u")}
+%Vf(FFFFFF)
+Don't unplug yet
+
+{vp("u_c2", "u")}
+%Vf(B3B3B3)
+Eject the iPod on your computer first
 """
 
 
@@ -457,6 +524,8 @@ def build_variant(name, top):
         "m_eq.bmp": strip([bake(sbs_bg, *MINI_EQ, EQ_W, EQ_H, eq(h)) for h in EQ_FRAMES]),
         "m_fill.bmp": Image.new("RGB", (296, 2), WHITE),
         "m_track.bmp": Image.new("RGB", (296, 2), (77, 77, 77)),
+        "m_usb.bmp": bake(sbs_bg, *USB_ICON, laptop),
+        "m_dot.bmp": bake(sbs_bg, *U_DOT, 8, 8, dot),
     }
     for fn, im in imgs.items():
         im.save(os.path.join(img_dir, fn))
@@ -481,6 +550,11 @@ for fid, (fn, size, weight) in FONTS.items():
     print(f"{fn}: height {info['height']}, {info['glyphs']} glyphs, {info['bytes'] // 1024} KB")
 for key, (x, y, w, h, f) in VP.items():
     assert RB[f].height <= h, f"font {f} ({RB[f].height}px) taller than viewport {key} ({h}px)"
+for key, sample in [("header", "Good afternoon"), ("header", "Quick settings"), ("clock", "Locked  +100%"),
+                    ("clock", "21:42  +100%"), ("u_l1", "Connected to computer"),
+                    ("u_c2", "Eject the iPod on your computer first")]:
+    x, y, w, h, f = VP[key]
+    assert RB[f].text_width(sample) <= w, f"'{sample}' does not fit {key}"
 shutil.copy(OFL, os.path.join(font_dir, "JakartaSans-OFL.txt"))
 
 built = {name: build_variant(name, top) for name, top in VARIANTS.items()}
@@ -518,12 +592,14 @@ def screen_list(imgs, title, items, sel, track=("Voyager", "Daft Punk"), eq_fram
     text(pv, "clock", "21:42  86%", MUTED, "r")
     ui = RB[3]
     row = ui.height
-    for i, it in enumerate(items[: UI_VP[3] // row]):
-        y = UI_VP[1] + i * row
+    ux, uy, uw, uh = UI_VP
+    sb = 3   # "scrollbar width: 3", drawn inside the list viewport on the right
+    for i, it in enumerate(items[: uh // row]):
+        y = uy + i * row
         if i == sel:
-            d.rectangle((0, y, 316, y + row - 1), fill=(42, 42, 42))
-        ui.draw(pv, (4, y), it, GREEN if i == sel else WHITE)
-    d.rectangle((317, UI_VP[1], 319, UI_VP[1] + 70), fill=TRACK)
+            d.rectangle((ux, y, ux + uw - sb - 1, y + row - 1), fill=(42, 42, 42))
+        ui.draw(pv, (ux, y), it, GREEN if i == sel else WHITE, clip=ux + uw - sb)
+    d.rectangle((ux + uw - sb, uy, ux + uw - 1, uy + 70), fill=TRACK)
     pv.paste(sample_art(32), MINI_ART[:2])
     text(pv, "m_title", track[0], WHITE)
     text(pv, "m_artist", track[1], MUTED)
@@ -531,6 +607,45 @@ def screen_list(imgs, title, items, sel, track=("Voyager", "Daft Punk"), eq_fram
     paste_strip(pv, imgs["m_pp.bmp"], 2, 1, *MINI_PP)
     d.rectangle((12, 230, 307, 231), fill=(77, 77, 77))
     d.rectangle((12, 230, int(12 + 296 * progress), 231), fill=WHITE)
+    return pv
+
+
+def screen_usb(imgs, charging=True):
+    pv = imgs["m_backdrop.bmp"].copy()
+    text(pv, "header", "USB", WHITE)
+    text(pv, "clock", "21:42  " + ("+" if charging else "") + "86%", MUTED, "r")
+    pv.paste(imgs["m_usb.bmp"], USB_ICON[:2])
+    text(pv, "u_l1", "Connected to computer", WHITE, "c")
+    text(pv, "u_l2", "Rockbox is in USB mode", MUTED, "c")
+    pv.paste(imgs["m_dot.bmp"], U_DOT)
+    text(pv, "u_c1", "Don't unplug yet", WHITE)
+    text(pv, "u_c2", "Eject the iPod on your computer first", MUTED)
+    return pv
+
+
+def screen_quick(imgs, items, title="Quick settings"):
+    """Rockbox's own quick screen layout (apps/gui/quickscreen.c) inside the 'full' UI viewport."""
+    pv = imgs["m_backdrop.bmp"].copy()
+    d = ImageDraw.Draw(pv)
+    text(pv, "header", title, WHITE)
+    text(pv, "clock", "21:42  86%", MUTED, "r")
+    ui = RB[3]
+    x, y, w, h = FULL_VP
+    lines = h // ui.height
+    ch = h // lines                       # 9 lines < 10: no extra margin
+    top, left, right, bottom = items
+    for (t, v), yy in ((top, y), (bottom, y + h - 2 * ch)):
+        ui.draw(pv, (x + w // 2, yy), t, WHITE, align="c")
+        ui.draw(pv, (x + w // 2, yy + ch), v, WHITE, align="c")
+    pad = 10
+    my = y + h // 2 - ch
+    ui.draw(pv, (x + pad, my), left[0], WHITE); ui.draw(pv, (x + pad, my + ch), left[1], WHITE)
+    ui.draw(pv, (x + w - pad, my), right[0], WHITE, align="r")
+    ui.draw(pv, (x + w - pad, my + ch), right[1], WHITE, align="r")
+    cx, cy = x + w // 2, y + 2 * ch + (h - 4 * ch) // 2
+    for ax, ay, pts in ((cx, cy - 40, [(-4, 3), (4, 3), (0, -3)]), (cx, cy + 40, [(-4, -3), (4, -3), (0, 3)]),
+                        (cx - 60, cy, [(3, -4), (3, 4), (-3, 0)]), (cx + 60, cy, [(-3, -4), (-3, 4), (3, 0)])):
+        d.polygon([(ax + a, ay + b) for a, b in pts], fill=WHITE)
     return pv
 
 
@@ -605,6 +720,13 @@ sheet([
     ("Last 15 s: Next up", screen_wps(g, eq_frame=3, next_up="Digital Love", progress=0.95, elapsed="3:34")),
 ], 3, os.path.join(ROOT, "preview.png"))
 sheet([(n, screen_wps(built[n], liked=False)) for n in VARIANTS], 2, os.path.join(ROOT, "preview-colors.png"))
+qs_items = (("Volume", "-20 dB"), ("Shuffle", "Off"), ("Repeat", "All"), ("Show Files", "Music"))
+sheet([
+    ("USB (spotify)", screen_usb(g)),
+    ("Quick Screen (spotify)", screen_quick(g, qs_items)),
+    ("USB (spotify-red)", screen_usb(built["spotify-red"])),
+    ("Quick Screen (spotify-purple)", screen_quick(built["spotify-purple"], qs_items)),
+], 2, os.path.join(ROOT, "preview-screens.png"))
 
 frames = []
 for i in range(36):

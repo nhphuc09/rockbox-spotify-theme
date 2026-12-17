@@ -9,21 +9,36 @@
 %xl(K,m_track.bmp,0,0)
 %xl(P,m_pp.bmp,0,0,2)
 %xl(E,m_eq.bmp,0,0,4)
+%xl(U,m_usb.bmp,0,0)
+%xl(D,m_dot.bmp,0,0)
 %Cl(0,0,32,32,c,c)
-%?mp<%Vd(z)|%Vd(m)>
+# which screen is this? (%cs: 10 quick screen, 11 pitch, 21 USB)
+%?if(%cs,=,21)<%Vd(u)%VI(usb)|%?if(%cs,=,10)<%Vd(q)%VI(full)|%?if(%cs,=,11)<%Vd(q)%VI(full)|%VI(list)%?mp<%Vd(z)|%Vd(m)>>>>
+%?if(%cs,=,21)<|%?if(%cs,=,10)<|%?if(%cs,=,11)<|%Vd(h)>>>
 
 # list area used by every menu
-%Vi(-,0,38,320,146,3)
+%Vi(list,12,38,296,146,3)
+
+# quick screen and pitch screen: Rockbox lays these out in 9 lines
+%Vi(full,12,38,296,196,3)
+
+# USB screen: Rockbox draws its own logo in the UI viewport, so make that one invisible pixel
+%Vi(usb,0,0,1,1,-)%Vf(103F2A)%Vb(103F2A)
+
+# clock + battery on every screen (Locked while Hold is on, + while charging)
+%V(184,13,128,18,4)
+%Vf(B3B3B3)
+%ar%?mh<Locked  |%?cc<%cH:%cM  |>>%?bc<+|>%bl%%
 
 # header: greeting on the main menu, otherwise the screen title
-%V(12,8,210,26,2)
+%Vl(h,12,8,170,26,2)
 %Vf(FFFFFF)
 %s%?if(%Lt,=,Rockbox)<%?cc<%?if(%cH,<,12)<Good morning|%?if(%cH,<,18)<Good afternoon|Good evening>>|Home>|%?Lt<%Lt|Home>>
 
-# header: clock + battery
-%V(222,13,90,18,4)
-%Vf(B3B3B3)
-%ar%?cc<%cH:%cM  |>%bl%%
+# quick screen / pitch screen header
+%Vl(q,12,8,170,26,2)
+%Vf(FFFFFF)
+%?if(%cs,=,10)<Quick settings|Pitch>
 
 # mini player (the card itself is part of the backdrop)
 %Vl(m,12,196,32,32,-)
@@ -50,3 +65,30 @@
 %Vl(z,6,205,308,15,5)
 %Vf(727272)
 %acNothing playing
+
+# USB screen
+%Vl(u,12,8,170,26,2)
+%Vf(FFFFFF)
+USB
+
+%Vl(u,116,44,88,56,-)
+%xd(U)
+
+%Vl(u,12,110,296,26,2)
+%Vf(FFFFFF)
+%acConnected to computer
+
+%Vl(u,12,138,296,20,3)
+%Vf(B3B3B3)
+%acRockbox is in USB mode
+
+%Vl(u,18,201,8,8,-)
+%xd(D)
+
+%Vl(u,32,196,276,17,4)
+%Vf(FFFFFF)
+Don't unplug yet
+
+%Vl(u,32,214,276,15,5)
+%Vf(B3B3B3)
+Eject the iPod on your computer first

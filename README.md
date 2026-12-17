@@ -16,6 +16,9 @@ Theme Rockbox cho **iPod Classic (320×240)** với giao diện lấy cảm hứ
 
 - **Now Playing**: ảnh bìa bo góc, tên bài / nghệ sĩ / album, thanh tiến trình, hàng nút shuffle · prev · play/pause · next · repeat. Shuffle và repeat sáng xanh khi bật.
 - **Menu, duyệt file, cài đặt**: tiêu đề lớn, dòng chọn chữ xanh, thanh **mini player** ở dưới cùng.
+- **Màn hình USB**: khi cắm iPod vào máy tính, logo USB mặc định của Rockbox được thay bằng biểu tượng laptop màu xanh kiểu Spotify Connect, chữ *Connected to computer* và thẻ *Don't unplug yet*.
+- **Quick Screen và màn hình Pitch**: tiêu đề *Quick settings* / *Pitch*, bố cục đủ chỗ cho mọi mục.
+- **Trạng thái**: góc phải hiện `+` khi đang sạc và *Locked* khi gạt nút Hold.
 - **Hiệu ứng**:
   - nền gradient
   - sóng nhạc chuyển động khi đang phát
@@ -27,6 +30,8 @@ Theme Rockbox cho **iPod Classic (320×240)** với giao diện lấy cảm hứ
 - **4 bản màu**: `spotify` (xanh lá), `spotify-purple`, `spotify-blue`, `spotify-red`.
 
 ![Các bản màu](preview-colors.png)
+
+![Màn hình USB và Quick Screen](preview-screens.png)
 
 ### Cài đặt
 
@@ -65,6 +70,9 @@ A Rockbox theme for the **iPod Classic (320×240)** inspired by the Spotify app.
 
 - **Now Playing**: rounded album art, title / artist / album, progress bar, and a shuffle · prev · play/pause · next · repeat row. Shuffle and repeat turn green when on.
 - **Menus, file browser, settings**: large page titles, green text on the selected row, and a **mini player** bar at the bottom.
+- **USB screen**: when the iPod is connected to a computer, Rockbox's own USB logo is replaced by a green Spotify Connect-style laptop, *Connected to computer* and a *Don't unplug yet* card.
+- **Quick Screen and Pitch screen**: a *Quick settings* / *Pitch* title and a layout with room for every item.
+- **Status**: the top-right corner shows `+` while charging and *Locked* when the Hold switch is on.
 - **Effects**:
   - gradient backgrounds
   - animated equaliser bars while playing
@@ -76,6 +84,8 @@ A Rockbox theme for the **iPod Classic (320×240)** inspired by the Spotify app.
 - **4 colour variants**: `spotify` (green), `spotify-purple`, `spotify-blue`, `spotify-red`.
 
 ![Colour variants](preview-colors.png)
+
+![USB and Quick Screen](preview-screens.png)
 
 ### Installation
 
